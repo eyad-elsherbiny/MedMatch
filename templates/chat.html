@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}اسأل المساعد | MedMatch{% endblock %}
+{% block content %}
+  <section class="chat-page">
+    <p class="eyebrow"><span></span> مساعد MedMatch</p>
+    <h1>اسأل عن الصحة والأدوية</h1>
+    <p class="intro">معلومات صحية عامة من مصادر موثوقة، مع روابط للمصادر وبيانات كتالوج MedMatch.</p>
+    <section class="panel chat-panel" aria-label="محادثة المساعد">
+      <p class="chat-notice">
+        المساعد للتوعية وليس للتشخيص أو العلاج الشخصي. لا تشارك بيانات شخصية؛ رسالتك وآخر 6 رسائل تُرسل للموديل المتصل.
+        لو ظهرت أعراض طارئة مثل صعوبة التنفس أو ألم الصدر، اطلب رعاية عاجلة.
+        يلزم إعداد Gemini أو Ollama لاستخدام الشات.
+      </p>
+      <div id="chat-log" class="chat-log" aria-live="polite">
+        <p class="chat-message assistant">أهلًا! اسأل عن معلومات صحية عامة أو عن بيانات الأدوية في الكتالوج.</p>
+      </div>
+      <form id="chat-form" class="chat-form">
+        <label class="sr-only" for="chat-message">اكتب سؤالك</label>
+        <textarea id="chat-message" name="message" maxlength="1000" placeholder="اكتب سؤالك..." required></textarea>
+        <button id="chat-submit" type="submit">إرسال</button>
+      </form>
+    </section>
+  </section>
+{% endblock %}
+{% block scripts %}
+  <script src="{{ url_for('static', filename='chat.js') }}" defer></script>
+{% endblock %}

@@ -1,0 +1,9 @@
+{% macro label_link(product) -%}
+<a class="source-link" href="{{ product.source }}" target="_blank" rel="noopener">المصدر · ص {{ product.page }}</a>
+{%- endmacro %}
+
+{% macro ingredients(product) -%}
+{% for ingredient, strength in product.composition %}
+  <span class="composition">{{ ingredient }} <bdi class="measurement">{{ strength }}</bdi></span>
+{% endfor %}
+{%- endmacro %}

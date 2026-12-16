@@ -1,0 +1,161 @@
+{% extends "base.html" %}
+{% from "macros.html" import label_link, ingredients %}
+{% block content %}
+  <section class="hero {% if query or result %}compact{% endif %}">
+    <div>
+      <p class="eyebrow"><span></span> بيانات أدوية من مصر</p>
+      <h1>قارن بيانات الأدوية</h1>
+      <p class="intro">ابحث بالاسم التجاري أو المادة الفعّالة. راجع التركيز والشكل وطريقة الاستخدام من المصدر.</p>
+      <form class="search" action="{{ url_for('home') }}" method="get" role="search">
+        <label class="sr-only" for="query">اسم الدواء أو المادة الفعّالة</label>
+        <input id="query" name="q" value="{{ query }}" placeholder="مثلاً سيتال ٥٠٠ مجم" maxlength="100" dir="auto" required>
+        <button type="submit"><span class="glass" aria-hidden="true"></span> ابحث</button>
+      </form>
+      <div class="examples">
+        <span>جرّب</span>
+        {% for example in examples %}
+          <a href="{{ url_for('home', q=example, _anchor='results') }}">{{ example }}</a>
+        {% endfor %}
+      </div>
+    </div>
+    <aside class="method" aria-label="معايير المطابقة">
+      <span class="method-icon" aria-hidden="true"><i></i><i></i></span>
+      <h2>معايير المطابقة</h2>
+      <ul>
+        <li>المواد الفعّالة</li><li>التركيز</li>
+        <li>الشكل الدوائي</li><li>طريقة الاستخدام</li>
+      </ul>
+      <a href="{{ url_for('directory') }}">استعرض {{ count }} سجلًّا <span aria-hidden="true">←</span></a>
+    </aside>
+  </section>
+
+  {% if result %}
+    {% set product = result.reference %}
+    <div id="results" class="results">
+      <section class="panel profile" aria-labelledby="selected">
+        <div class="section-head">
+          <div>
+            <p class="eyebrow">السجل المختار</p>
+            <h2 id="selected">{{ product.arabic }}</h2>
+            <p class="subtitle" dir="ltr">{{ product.name }}</p>
+          </div>
+          {{ label_link(product) }}
+        </div>
+        <dl class="facts">
+          <div><dt>المواد الفعّالة والتركيز</dt><dd>{{ ingredients(product) }}</dd></div>
+          <div><dt>الشكل الدوائي</dt><dd>{{ product.form_label }}</dd></div>
+          <div><dt>طريقة الاستخدام</dt><dd>{{ product.route_label }}</dd></div>
+        </dl>
+        {% if product.note %}
+          <p class="footnote">{{ product.note }} <a href="{{ product.leaflet }}" target="_blank" rel="noopener">نشرة الدواء</a></p>
+        {% endif %}
+        {% if candidates|length > 1 %}
+          <a class="back" href="{{ url_for('home', q=query, _anchor='results') }}">← ارجع لاختيارات البحث</a>
+        {% endif %}
+      </section>
+
+      <section class="match-section" aria-labelledby="matching">
+        <div class="section-head">
+          <div>
+            <h2 id="matching">نتائج المطابقة <span class="count">{{ result.matches|length }}</span></h2>
+            <p>سجلات تطابق الحقول الأربعة في القائمة. اسأل الصيدلي عن إمكانية التبديل.</p>
+          </div>
+        </div>
+        {% if result.matches %}
+          <div class="matches">
+            {% for match in result.matches %}
+              <article class="panel match-card">
+                <h3><a href="{{ url_for('home', p=match.id, q=match.name, _anchor='results') }}">{{ match.arabic }}</a></h3>
+                <p class="subtitle" dir="ltr">{{ match.name }}</p>
+                <p>{{ ingredients(match) }}</p>
+                <p class="muted">{{ match.form_label }} · {{ match.route_label }}</p>
+                {{ label_link(match) }}
+              </article>
+            {% endfor %}
+          </div>
+        {% else %}
+          <div class="panel empty"><p>مفيش سجل تاني مطابق في العينة الحالية.</p></div>
+        {% endif %}
+      </section>
+
+      <section class="panel explanation" id="explanation" aria-labelledby="explanation-title">
+        <div>
+          <p class="eyebrow">شرح السجل</p>
+          <h2 id="explanation-title">عايز تفهم إيه؟</h2>
+          <p>اختار نقطة للشرح من بيانات السجل.</p>
+        </div>
+        <form action="{{ url_for('explain', _anchor='explanation') }}" method="post" class="explain-form">
+          <input type="hidden" name="p" value="{{ product.id }}">
+          <input type="hidden" name="q" value="{{ query }}">
+          <label class="sr-only" for="focus">موضوع الشرح</label>
+          <select id="focus" name="focus">
+            {% for key, label in focuses.items() %}
+              <option value="{{ key }}" {% if key == focus %}selected{% endif %}>{{ label }}</option>
+            {% endfor %}
+          </select>
+          <button type="submit">اعرض الشرح</button>
+        </form>
+
+        {% if result.explanation %}
+          <div class="explanation-answer" role="status">
+            {% if result.explanation_mode == "ai" %}
+              <strong>شرح مرتّب بالذكاء الاصطناعي</strong>
+            {% else %}
+              <strong>شرح مباشر من السجل</strong>
+            {% endif %}
+            <ul>
+              {% for key, fact in result.explanation %}
+                <li>{{ fact }} {% if key == 'source' %}{{ label_link(product) }}{% endif %}</li>
+              {% endfor %}
+            </ul>
+          </div>
+        {% endif %}
+      </section>
+
+      {% if result.excluded %}
+        <details class="panel excluded">
+          <summary>سجلات قريبة اتستبعدت من المطابقة <span class="count">{{ result.excluded|length }}</span></summary>
+          <ul class="excluded-list">
+            {% for option, differences in result.excluded %}
+              <li>
+                <div>
+                  <a href="{{ url_for('home', p=option.id, q=option.name, _anchor='results') }}">{{ option.arabic }}</a>
+                  <span class="muted">{{ option.form_label }} · {{ option.route_label }}</span>
+                  <span>{{ ingredients(option) }}</span>
+                </div>
+                <span>الاختلاف في {{ differences|join('، ') }}</span>
+              </li>
+            {% endfor %}
+          </ul>
+        </details>
+      {% endif %}
+    </div>
+  {% elif query %}
+    <section id="results" class="results" aria-labelledby="search-results">
+      {% if candidates %}
+        <div class="section-head">
+          <div>
+            <h2 id="search-results">اختار السجل اللي على العبوة</h2>
+            <p>راجع الاسم والتركيز والشكل الدوائي قبل ما تختار.</p>
+          </div>
+          <span class="count">{{ candidates|length }}</span>
+        </div>
+        <div class="choices">
+          {% for option in candidates %}
+            <a class="panel choice" href="{{ url_for('home', q=query, p=option.id, _anchor='results') }}">
+              <div><strong>{{ option.arabic }}</strong><span class="subtitle" dir="ltr">{{ option.name }}</span></div>
+              <span>{{ option.form_label }} · {{ option.route_label }}</span>
+              <span class="choice-arrow" aria-hidden="true">←</span>
+            </a>
+          {% endfor %}
+        </div>
+      {% else %}
+        <div class="panel empty">
+          <h2 id="search-results">الاسم مش موجود في العينة</h2>
+          <p>راجع الكتابة أو ابحث بالمادة الفعّالة.</p>
+          <a class="source-link" href="{{ url_for('directory') }}">افتح الدليل</a>
+        </div>
+      {% endif %}
+    </section>
+  {% endif %}
+{% endblock %}

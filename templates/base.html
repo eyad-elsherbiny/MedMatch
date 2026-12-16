@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="ar-EG" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5f6f1">
+  <title>{% block title %}MedMatch | مقارنة بيانات الأدوية{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <a class="skip" href="#main">انتقل للمحتوى</a>
+  <header class="top">
+    <div class="shell top-inner">
+      <a class="brand" href="{{ url_for('home') }}" aria-label="MedMatch الرئيسية">
+        <span class="mark" aria-hidden="true"><i></i><i></i></span>
+        <span dir="ltr">Med<span class="brand-accent">Match</span></span>
+      </a>
+      <nav aria-label="القائمة الرئيسية">
+        <a href="{{ url_for('home') }}" {% if request.endpoint in ['home','explain'] %}aria-current="page"{% endif %}>البحث</a>
+        <a href="{{ url_for('directory') }}" {% if request.endpoint == 'directory' %}aria-current="page"{% endif %}>الدليل</a>
+        <a href="{{ url_for('chat') }}" {% if request.endpoint in ['chat','chat_api'] %}aria-current="page"{% endif %}>اسأل المساعد</a>
+      </nav>
+    </div>
+  </header>
+  <main id="main" class="shell">
+    {% block content %}{% endblock %}
+  </main>
+  <footer class="shell footer">
+    <p>مشروع تعليمي للمقارنة بين بيانات العبوات. اسأل الصيدلي قبل تبديل أي دواء.</p>
+    <a href="{{ source }}" target="_blank" rel="noopener">قائمة هيئة الدواء المصرية</a>
+  </footer>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

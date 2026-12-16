@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% from "macros.html" import label_link, ingredients %}
+{% block title %}دليل الأدوية | MedMatch{% endblock %}
+{% block content %}
+  <section class="directory-heading">
+    <p class="eyebrow"><span></span> بيانات أدوية من مصر</p>
+    <h1>دليل الأدوية</h1>
+    <p class="intro">عينة تعليمية من قائمة هيئة الدواء المصرية. اختار أي سجل عشان تشوف بياناته ونتائج المطابقة.</p>
+  </section>
+  <div class="directory-grid">
+    {% for product in products %}
+      <article class="panel match-card">
+        <h2><a href="{{ url_for('home', p=product.id, q=product.name, _anchor='results') }}">{{ product.arabic }}</a></h2>
+        <p class="subtitle" dir="ltr">{{ product.name }}</p>
+        <p>{{ ingredients(product) }}</p>
+        <p class="muted">{{ product.form_label }} · {{ product.route_label }}</p>
+        {{ label_link(product) }}
+      </article>
+    {% endfor %}
+  </div>
+{% endblock %}
